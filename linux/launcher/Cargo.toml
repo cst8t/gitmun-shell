@@ -1,0 +1,18 @@
+[package]
+name = "gitmun-shell-launcher"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "gitmun-shell-core"
+path = "src/main.rs"
+
+[dependencies]
+gitmun-shell-core = { path = "../../core" }
+toml = "0.9"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+rustix = { version = "1", features = ["fs"] }

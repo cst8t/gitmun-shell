@@ -1,0 +1,6 @@
+{
+    "KPlugin": {
+        "Name": "Gitmun",
+        "MimeTypes": ["application/octet-stream", "inode/directory"]
+    }
+}

@@ -1,0 +1,41 @@
+<Property Id="GITMUN_SHELL" Secure="yes" />
+<Property Id="GITMUN_SHELL_PREVIOUS" Secure="yes">
+  <RegistrySearch Id="PreviousShellChoice" Root="HKLM" Key="Software\Gitmun\Explorer" Name="Enabled" Type="raw" Win64="$(var.Win64)" />
+</Property>
+<SetProperty Id="GITMUN_SHELL" Value="0" After="AppSearch" Sequence="both">NOT GITMUN_SHELL AND GITMUN_SHELL_PREVIOUS = "0"</SetProperty>
+<SetProperty Id="GITMUN_SHELL" Action="DefaultGitmunShell" Value="1" Before="CostInitialize" Sequence="both">NOT GITMUN_SHELL</SetProperty>
+<SetProperty Id="GITMUN_CHECKED" Value="1" After="CostFinalize" Sequence="ui">GITMUN_SHELL = "1"</SetProperty>
+<UI>
+  <Dialog Id="GitmunShellDlg" Width="370" Height="270" Title="[ProductName]">
+    <Control Id="Title" Type="Text" X="20" Y="20" Width="330" Height="22" Text="File Explorer integration" />
+    <Control Id="Choice" Type="CheckBox" X="20" Y="72" Width="330" Height="32" Property="GITMUN_CHECKED" CheckBoxValue="1" Text="Add Gitmun to the File Explorer context menu (recommended)" />
+    <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="&amp;Back">
+      <Publish Event="NewDialog" Value="InstallDirDlg">1</Publish>
+    </Control>
+    <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="&amp;Next">
+      <Publish Property="GITMUN_SHELL" Value="0" Order="1">NOT GITMUN_CHECKED</Publish>
+      <Publish Property="GITMUN_SHELL" Value="1" Order="2">GITMUN_CHECKED</Publish>
+      <Publish Event="Remove" Value="GitmunExplorer" Order="3">NOT GITMUN_CHECKED</Publish>
+      <Publish Event="AddLocal" Value="GitmunExplorer" Order="4">GITMUN_CHECKED</Publish>
+      <Publish Event="NewDialog" Value="VerifyReadyDlg" Order="5">1</Publish>
+    </Control>
+    <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="Cancel">
+      <Publish Event="SpawnDialog" Value="CancelDlg">1</Publish>
+    </Control>
+  </Dialog>
+  <Publish Dialog="InstallDirDlg" Control="Next" Event="NewDialog" Value="GitmunShellDlg" Order="10">WIXUI_DONTVALIDATEPATH OR WIXUI_INSTALLDIR_VALID = "1"</Publish>
+  <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="GitmunShellDlg" Order="10">NOT Installed</Publish>
+</UI>
+<Feature Id="GitmunExplorer" Title="File Explorer integration" Level="1" AllowAdvertise="no">
+  <Condition Level="2">GITMUN_SHELL = "0"</Condition>
+  <ComponentRef Id="GitmunMenu" />
+</Feature>
+<DirectoryRef Id="INSTALLDIR">
+  <Component Id="GitmunShellChoice" Guid="2b95d93e-af13-49a2-9c0c-82655db6e2fe" Win64="$(var.Win64)">
+    <RegistryValue Root="HKLM" Key="Software\Gitmun\Explorer" Name="Enabled" Type="string" Value="[GITMUN_SHELL]" KeyPath="yes" />
+  </Component>
+  <Component Id="GitmunMenu" Guid="dc31f355-d875-455e-892a-ba52aa0a35d5" Win64="$(var.Win64)" Transitive="yes">
+    <Condition>GITMUN_SHELL = "1"</Condition>
+    @REGISTRY@
+  </Component>
+</DirectoryRef>

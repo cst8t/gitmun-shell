@@ -1,0 +1,3 @@
+[workspace]
+members = ["core", "linux/launcher", "windows/explorer"]
+resolver = "3"

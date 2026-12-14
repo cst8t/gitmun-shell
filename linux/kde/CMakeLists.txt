@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.20)
+project(gitmunmenu LANGUAGES CXX)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_CXX_STANDARD 17)
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(KF6KIO REQUIRED)
+find_package(KF6CoreAddons REQUIRED)
+add_library(gitmunmenu MODULE gitmun.cpp)
+set_target_properties(gitmunmenu PROPERTIES PREFIX "")
+target_link_libraries(gitmunmenu PRIVATE KF6::KIOWidgets KF6::CoreAddons Qt6::Widgets)
+
+add_executable(menu-check EXCLUDE_FROM_ALL menu-check.cpp)
+target_link_libraries(menu-check PRIVATE KF6::KIOWidgets KF6::CoreAddons Qt6::Widgets)
