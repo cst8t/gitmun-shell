@@ -210,17 +210,12 @@ fn apply(install: bool, kde: bool, gnome: bool, gitmun: Option<OsString>) -> Res
         let binary = env::current_exe()?;
         let directory = binary.parent().unwrap();
         let archive = directory.join("gitmun-shell.png").is_file();
-        let (source, detector) = if archive {
-            (
-                directory.to_owned(),
-                directory.join("libgitmun_shell_core.so"),
-            )
+        let source = if archive {
+            directory.to_owned()
         } else {
-            (
-                directory.join("../../linux"),
-                directory.join("deps/libgitmun_shell_core.so"),
-            )
+            directory.join("../../linux")
         };
+        let detector = directory.join("libgitmun_shell_core.so");
         files.push((&launcher, fs::read(&binary)?, 0o755));
         files.push((&icon, fs::read(source.join("gitmun-shell.png"))?, 0o644));
         files.push((&library, fs::read(detector)?, 0o644));

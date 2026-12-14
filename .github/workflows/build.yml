@@ -26,11 +26,11 @@ jobs:
       - name: Build and test Linux integrations
         if: runner.os == 'Linux'
         run: |
-          cargo build --locked --release -p gitmun-shell-launcher
+          cargo build --locked --release -p gitmun-shell-launcher -p gitmun-shell-core
           mkdir -p dist/gitmun-shell/linux
           cp README.md dist/gitmun-shell/
           cp -r linux/{install.sh,uninstall.sh,gitmun-shell.png,kde,gnome} dist/gitmun-shell/linux/
-          cp target/release/gitmun-shell-core target/release/deps/libgitmun_shell_core.so dist/gitmun-shell/linux/
+          cp target/release/gitmun-shell-core target/release/libgitmun_shell_core.so dist/gitmun-shell/linux/
           tar --exclude=__pycache__ -C dist -czf "dist/gitmun-shell-${GITHUB_REF_NAME//\//-}-linux-x86_64.tar.gz" gitmun-shell
           mkdir -p target/extracted
           tar -xzf "dist/gitmun-shell-${GITHUB_REF_NAME//\//-}-linux-x86_64.tar.gz" -C target/extracted

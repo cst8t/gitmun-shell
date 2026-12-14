@@ -24,7 +24,7 @@ Add covers the displayed directory, including changes and deletions below it.
 
 Extract the Linux x86-64 release archive. The Rust launcher handles installation
 and removal. Only the Nautilus adapter requires Python at runtime. For a source
-checkout, first run `cargo build --locked --release -p gitmun-shell-launcher`.
+checkout, first run `cargo build --locked --release -p gitmun-shell-launcher -p gitmun-shell-core`.
 
 ```sh
 ./linux/install.sh                         # detect the current desktop
@@ -78,7 +78,7 @@ from a manual registration to an installer-managed one.
 cargo fmt --all --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
-cargo build --locked --release -p gitmun-shell-launcher
+cargo build --locked --release -p gitmun-shell-launcher -p gitmun-shell-core
 cmake -S linux/kde -B target/kde
 cmake --build target/kde --target gitmunmenu menu-check
 python3 -m unittest discover -s tests -v

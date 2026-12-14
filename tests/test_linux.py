@@ -131,10 +131,10 @@ class IntegrationTest(unittest.TestCase):
     def test_source_build_refreshes_plugin_and_stops_on_error(self):
         checkout = self.home / "source"
         release = checkout / "target/release"
-        (release / "deps").mkdir(parents=True)
+        release.mkdir(parents=True)
         binary = release / "gitmun-shell-core"
         shutil.copy2(LINUX.parent / "target/release" / binary.name, binary)
-        shutil.copy2(LINUX.parent / "target/release/deps" / self.library.name, release / "deps")
+        shutil.copy2(LINUX.parent / "target/release" / self.library.name, release)
         source = checkout / "linux/kde"
         source.mkdir(parents=True)
         shutil.copy2(LINUX / "gitmun-shell.png", source.parent)
