@@ -5,8 +5,7 @@ Name:           gitmun-shell
 Version:        0.1.0
 Release:        1%{?dist}
 Summary:        File manager integration for Gitmun
-# Replace after the project licence is selected, before public distribution.
-License:        LicenseRef-Not-Distributable
+License:        GPL-3.0-only
 URL:            https://github.com/cst8t/gitmun-shell
 Source0:        %{name}-%{version}.tar.xz
 Source1:        vendor.tar.xz
@@ -67,6 +66,7 @@ cmake --build build --parallel %{_smp_build_ncpus}
 DESTDIR=%{buildroot} cmake --install build
 
 %files core
+%license LICENSE
 %doc README.md
 %{_bindir}/gitmun-shell-core
 %dir %{_libdir}/gitmun-shell

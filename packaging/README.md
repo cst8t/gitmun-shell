@@ -1,8 +1,7 @@
 # Linux package maintenance
 
-The RPM and Debian recipes are for private x86-64 testing. No OBS project
-or credential is needed for local builds. The RPM licence field marks
-these builds as unsuitable for public distribution.
+The RPM and Debian recipes target x86-64. Local builds require no OBS
+project or credentials. Both formats include the project licence.
 
 ## Build from a committed revision
 
@@ -49,10 +48,9 @@ The Debian recipe uses the host multiarch tuple.
 
 ## Before enabling publication
 
-1. Confirm the source and icon redistribution rights, include the agreed
-   licence in both package formats and replace the private RPM placeholder.
+1. Confirm the source and icon redistribution rights.
    Verify a compatible Gitmun release is available. Keep Gitmun suggested.
-2. Once the repository is public, create only `home:cst8t:gitmun/gitmun-shell`.
+2. Use only `home:cst8t:gitmun/gitmun-shell`.
    Explicitly disable the AppImage repository in the package build flags.
    Keep unaudited targets disabled. Do not change the shared project metadata.
 3. Check Rust, Qt 6, KF6, Dolphin and Nautilus Python bindings on Tumbleweed,

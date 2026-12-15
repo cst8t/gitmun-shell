@@ -71,9 +71,9 @@ from the repository root before running the installer.
 cargo build --locked --release -p gitmun-shell-launcher -p gitmun-shell-core
 ```
 
-#### Debian and Fedora packages for private testing
+#### Installing local Debian and Fedora packages
 
-These x86-64 packages are unpublished. Extract the matching artefacts from
+Extract the matching x86-64 artefacts from
 the [build workflow](https://github.com/cst8t/gitmun-shell/actions/workflows/build.yml)
 into an empty directory. Each file manager package requires the exact same
 version of `gitmun-shell-core`. Install Gitmun separately.
@@ -238,5 +238,4 @@ full published commit in Gitmun.
 
 ## Licence
 
-A project licence has yet to be selected. The Linux packages are for
-private testing only.
+Gitmun Shell is licensed under the [GNU General Public License version 3](LICENSE).

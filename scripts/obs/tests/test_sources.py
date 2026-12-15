@@ -18,7 +18,7 @@ class SourceTests(unittest.TestCase):
                        CARGO_NET_OFFLINE="true")
             for name in ("core", "linux", "windows/explorer", "scripts/obs", "packaging/obs"):
                 shutil.copytree(ROOT / name, root / name, ignore=shutil.ignore_patterns("__pycache__"))
-            for name in ("Cargo.toml", "Cargo.lock", "README.md"):
+            for name in ("Cargo.toml", "Cargo.lock", "README.md", "LICENSE"):
                 shutil.copy(ROOT / name, root / name)
             for command in (["init", "-q"], ["add", "."],
                             ["-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
@@ -36,6 +36,8 @@ class SourceTests(unittest.TestCase):
             for path in (root / "first").iterdir():
                 self.assertTrue(filecmp.cmp(path, root / "second" / path.name, shallow=False), path.name)
             source = root / "first/gitmun-shell-1.2.3.tar.xz"
+            licence = subprocess.check_output(["tar", "-xOf", source, "gitmun-shell-1.2.3/LICENSE"])
+            self.assertEqual(licence, (ROOT / "LICENSE").read_bytes())
             readme = subprocess.check_output(["tar", "-xOf", source, "gitmun-shell-1.2.3/README.md"])
             self.assertEqual(readme, (ROOT / "README.md").read_bytes())
             config = subprocess.check_output(["tar", "-xOf", root / "first/vendor.tar.xz", ".cargo/config.toml"])

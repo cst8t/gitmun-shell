@@ -28,7 +28,7 @@ jobs:
         run: |
           cargo build --locked --release -p gitmun-shell-launcher -p gitmun-shell-core
           mkdir -p dist/gitmun-shell/linux
-          cp README.md dist/gitmun-shell/
+          cp README.md LICENSE dist/gitmun-shell/
           cp -r linux/{install.sh,uninstall.sh,gitmun-shell.png,kde,gnome} dist/gitmun-shell/linux/
           cp target/release/gitmun-shell-core target/release/libgitmun_shell_core.so dist/gitmun-shell/linux/
           tar --exclude=__pycache__ -C dist -czf "dist/gitmun-shell-${GITHUB_REF_NAME//\//-}-linux-x86_64.tar.gz" gitmun-shell
@@ -36,7 +36,7 @@ jobs:
           tar -xzf "dist/gitmun-shell-${GITHUB_REF_NAME//\//-}-linux-x86_64.tar.gz" -C target/extracted
           docker run --rm -v "$PWD:/src" -w /src debian:trixie sh -ec '
             apt-get update
-            apt-get install -y --no-install-recommends cmake g++ libkf6kio-dev qt6-base-dev git python3
+            apt-get install -y --no-install-recommends cmake make pkg-config g++ libkf6kio-dev qt6-base-dev git python3
             cmake -S linux/kde -B target/kde
             cmake --build target/kde --target gitmunmenu menu-check
             GITMUN_SHELL_RELEASE=/src/target/extracted/gitmun-shell/linux python3 -m unittest discover -s tests -v
@@ -54,7 +54,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item -ItemType Directory dist
           $version = $env:GITHUB_REF_NAME.Replace('/', '-')
-          Compress-Archive -Path target/release/gitmun_explorer.dll,windows/scripts,README.md -DestinationPath "dist/gitmun-shell-$version-windows-x86_64.zip"
+          Compress-Archive -Path target/release/gitmun_explorer.dll,windows/scripts,README.md,LICENSE -DestinationPath "dist/gitmun-shell-$version-windows-x86_64.zip"
       - uses: actions/upload-artifact@v7
         with:
           name: gitmun-shell-${{ runner.os }}
