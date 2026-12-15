@@ -1,0 +1,29 @@
+Source: gitmun-shell
+Section: utils
+Priority: optional
+Maintainer: cst8t <cst8t@users.noreply.github.com>
+Standards-Version: 4.7.0
+Build-Depends: cargo (>= 1.89), cmake, debhelper-compat (= 13), g++ <!pkg.gitmun-shell.nokde>, libkf6coreaddons-dev <!pkg.gitmun-shell.nokde>, libkf6kio-dev <!pkg.gitmun-shell.nokde>, pkg-config, qt6-base-dev <!pkg.gitmun-shell.nokde>, rustc (>= 1.89)
+Homepage: https://github.com/cst8t/gitmun-shell
+Rules-Requires-Root: no
+
+Package: gitmun-shell-core
+Architecture: any
+Depends: libnotify-bin, ${misc:Depends}, ${shlibs:Depends}
+Suggests: gitmun
+Description: shared launcher and library for Gitmun Shell
+ Provides shared menu logic and a launcher for the Gitmun file manager extensions.
+
+Package: gitmun-shell-kde
+Architecture: any
+Build-Profiles: <!pkg.gitmun-shell.nokde>
+Depends: gitmun-shell-core (= ${binary:Version}), dolphin, ${misc:Depends}, ${shlibs:Depends}
+Description: Dolphin integration for Gitmun
+ Adds Gitmun actions to the Dolphin file manager.
+
+Package: gitmun-shell-gnome
+Architecture: any
+Build-Profiles: <!pkg.gitmun-shell.nognome>
+Depends: gitmun-shell-core (= ${binary:Version}), nautilus, python3-nautilus, ${misc:Depends}
+Description: Nautilus integration for Gitmun
+ Adds Gitmun actions to the Nautilus file manager.

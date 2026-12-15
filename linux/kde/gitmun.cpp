@@ -17,7 +17,11 @@ public:
 
     QList<QAction *> actions(const KFileItemListProperties &items, QWidget *parent) override
     {
+#ifdef GITMUN_SHELL_LAUNCHER
+        const auto launcher = QStringLiteral(GITMUN_SHELL_LAUNCHER);
+#else
         const auto launcher = QDir::homePath() + "/.local/bin/gitmun-shell-core";
+#endif
         if (!QFileInfo(launcher).isExecutable() || items.urlList().isEmpty())
             return {};
 
@@ -33,7 +37,11 @@ public:
         }
         using Visitor = void (*)(void *, const char *, const char *, bool);
         using Query = void (*)(const char *const *, size_t, Visitor, void *);
+#ifdef GITMUN_SHELL_LIBRARY
+        static QLibrary library(QStringLiteral(GITMUN_SHELL_LIBRARY));
+#else
         static QLibrary library(QDir::homePath() + "/.local/lib/gitmun-shell/libgitmun_shell_core.so");
+#endif
         auto query = reinterpret_cast<Query>(library.resolve("gitmun_menu_actions"));
         if (!query)
             return {};

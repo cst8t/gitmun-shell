@@ -37,7 +37,7 @@ fn executable() -> Result<PathBuf, Box<dyn Error>> {
         PathBuf::from(value)
     };
     if !path.is_absolute() || !path.is_file() {
-        return Err(format!("Expected an absolute path to Gitmun: {}", path.display()).into());
+        return Err(format!("Expected an existing absolute path to Gitmun: {}. Check GITMUN_EXE or [gitmun] executable in gitmun-shell/config.toml.", path.display()).into());
     }
     Ok(path)
 }
@@ -71,7 +71,11 @@ fn run() -> Result<(), Box<dyn Error>> {
         .ok_or(usage)?;
     let path = executable()?;
     let command = action.command_for_paths(&path, &paths)?;
-    Err(format!("Cannot launch {}: {}", path.display(), launch(command)).into())
+    let error = launch(command);
+    if path.is_relative() && error.kind() == io::ErrorKind::NotFound {
+        return Err("Gitmun was not found. Install Gitmun or set [gitmun] executable in gitmun-shell/config.toml to an AppImage path.".into());
+    }
+    Err(format!("Cannot launch {}: {}", path.display(), error).into())
 }
 
 fn main() -> ExitCode {

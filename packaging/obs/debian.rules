@@ -1,0 +1,18 @@
+#!/usr/bin/make -f
+export CARGO_NET_OFFLINE := true
+DEB_HOST_MULTIARCH := $(shell dpkg-architecture -qDEB_HOST_MULTIARCH)
+VENDOR_ARCHIVE := $(firstword $(wildcard vendor.tar.xz ../vendor.tar.xz /usr/src/packages/SOURCES/vendor.tar.xz))
+BUILD_KDE := $(if $(filter pkg.gitmun-shell.nokde,$(DEB_BUILD_PROFILES)),OFF,ON)
+BUILD_GNOME := $(if $(filter pkg.gitmun-shell.nognome,$(DEB_BUILD_PROFILES)),OFF,ON)
+
+%:
+	dh $@ --buildsystem=cmake --sourcedirectory=linux
+
+override_dh_auto_configure:
+	test -n "$(VENDOR_ARCHIVE)"
+	tar -xJf "$(VENDOR_ARCHIVE)"
+	dh_auto_configure -- -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib/$(DEB_HOST_MULTIARCH) -DBUILD_CORE=ON -DBUILD_KDE=$(BUILD_KDE) -DBUILD_GNOME=$(BUILD_GNOME) -DGITMUN_SHELL_KDE_PLUGIN_DIR=/usr/lib/$(DEB_HOST_MULTIARCH)/qt6/plugins/kf6/kfileitemaction
+
+override_dh_install:
+	for package in core kde gnome; do if [ ! -f debian/gitmun-shell-$$package.install ]; then cp debian.gitmun-shell-$$package.install debian/gitmun-shell-$$package.install; fi; done
+	dh_install

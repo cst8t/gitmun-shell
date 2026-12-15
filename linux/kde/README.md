@@ -1,5 +1,13 @@
 # Dolphin
 
+The `gitmun-shell-kde` package installs a prebuilt plugin in the system
+Qt 6 plugin directory. Restart Dolphin after installation or removal.
+No Plasma environment script or development tools are needed. If the menu
+is missing, check the plugin in Dolphin's context menu settings and reinstall
+the matching core package. See [package instructions](../../README.md#linux).
+
+## Standalone installation
+
 Run `./linux/install.sh --kde` from the extracted release directory. The installer
 builds the file-item action plugin against the local KDE libraries. Install CMake,
 a C++17 compiler, Qt 6 Widgets and KF6 KIO and CoreAddons development files first.

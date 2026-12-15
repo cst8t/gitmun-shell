@@ -64,7 +64,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -73,6 +73,7 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v8
         with:
+          pattern: gitmun-shell-*
           path: dist
           merge-multiple: true
       - name: Publish tagged archives
@@ -83,3 +84,73 @@ jobs:
           cd dist
           sha256sum *.tar.gz *.zip > SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes *.tar.gz *.zip SHA256SUMS
+
+  package-inputs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo fetch --locked
+      - run: python3 -m unittest discover -s scripts/obs/tests -v
+      - name: Prepare locked sources
+        run: |
+          revision=HEAD
+          if [[ $GITHUB_REF_TYPE == tag ]]; then revision=$GITHUB_REF_NAME; fi
+          scripts/obs/build-offline-source-inputs.sh target/inputs "$revision"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: obs-inputs
+          path: target/inputs/
+          if-no-files-found: error
+
+  packages:
+    needs: package-inputs
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        distribution: [debian, fedora]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: obs-inputs
+          path: target/inputs
+      - run: scripts/obs/test-packages.sh ${{ matrix.distribution }} target/inputs target/packages
+      - run: scripts/obs/test-installation.sh ${{ matrix.distribution }} target/packages
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages-${{ matrix.distribution }}
+          path: target/packages/
+          if-no-files-found: error
+
+  publish-obs:
+    needs: [build, packages, release]
+    if: >-
+      !cancelled() && needs.build.result == 'success' && needs.packages.result == 'success' &&
+      (needs.release.result == 'success' || github.event_name == 'workflow_dispatch') &&
+      startsWith(github.ref, 'refs/tags/v') &&
+      github.event.repository.visibility == 'public' && vars.OBS_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    concurrency: gitmun-shell-obs
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: obs-inputs
+          path: target/inputs
+      - name: Verify release and install OBS tooling
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" --json isDraft --jq '.isDraft' | grep -Fx false
+          sudo apt-get update
+          sudo apt-get install -y osc
+      - name: Submit and verify Shell packages
+        env:
+          REPOSITORY_VISIBILITY: ${{ github.event.repository.visibility }}
+          OBS_PUBLISH_ENABLED: ${{ vars.OBS_PUBLISH_ENABLED }}
+          OBS_APIURL: ${{ secrets.OBS_APIURL }}
+          OBS_USERNAME: ${{ secrets.OBS_USERNAME }}
+          OBS_PASSWORD: ${{ secrets.OBS_PASSWORD }}
+        run: scripts/obs/publish-release-package.sh target/inputs "$GITHUB_REF_NAME"

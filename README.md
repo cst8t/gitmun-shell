@@ -1,105 +1,242 @@
 # Gitmun Shell
 
-Optional file manager actions for Gitmun. Requires a Gitmun build whose
-`gitmun --help` lists update, commit, push, add and log.
-The integrations support local files and folders in Explorer, Dolphin and GNOME Files.
+Gitmun Shell adds [Gitmun](https://github.com/cst8t/gitmun) actions to the
+right-click menu in Windows File Explorer, KDE Dolphin and GNOME Files
+(Nautilus). You can stage selected files, review changes or open a repository's
+history from the folder you're working in.
 
-| Action | Result |
-| --- | --- |
-| Open Repository in Gitmun | Reuse a recent window or launch Gitmun |
-| Open Repository in New Window | Open a separate window |
-| Update… | Confirm, fetch and pull the current branch |
-| Commit… | Open Changes without committing |
-| Push… | Confirm and push without forcing |
-| Add | Immediately stage selected paths and display Changes |
-| Show Commit Log | Open the repository history |
-| Clone Repository Here… | Suggest an editable child directory when the URL is entered |
-| Initialise Repository Here | Immediately initialise the selected directory and open it |
+Gitmun Shell is optional. Your file manager shows the actions available for
+the selection, and Gitmun handles the Git operations and confirmation prompts.
 
-Update through Show Commit Log require a working tree. Selecting a file or
-multiple items offers only Add, and only within one working tree. Background
-Add covers the displayed directory, including changes and deletions below it.
+## Installation
 
-## Linux
+Install Gitmun first. Run `gitmun --help` and check for `update`, `commit`,
+`push`, `add` and `log`. For cloning into a folder, `gitmun clone --help`
+must also list `--parent`.
 
-Extract the Linux x86-64 release archive. The Rust launcher handles installation
-and removal. Only the Nautilus adapter requires Python at runtime. For a source
-checkout, first run `cargo build --locked --release -p gitmun-shell-launcher -p gitmun-shell-core`.
+### Windows
 
-```sh
-./linux/install.sh                         # detect the current desktop
-./linux/install.sh --kde
-./linux/install.sh --gnome
-./linux/install.sh --all --gitmun "/path/to/Gitmun.AppImage"
-./linux/uninstall.sh --kde
-./linux/uninstall.sh --gnome
-./linux/uninstall.sh --all
+If you installed Gitmun with MSIX, Windows registers the Explorer extension
+automatically. The NSIS and MSI installers offer a preselected option for
+classic context menus. On Windows 11, look under **Show more options** for
+these menus.
+
+For unattended installs, use `/NoShellIntegration` with NSIS or
+`GITMUN_SHELL=0` with MSI to opt out. With WinGet, pass the argument that
+matches the installer.
+
+For a standalone copy of Gitmun, extract the Windows x86-64 ZIP from
+[Releases](https://github.com/cst8t/gitmun-shell/releases). Copy
+`gitmun_explorer.dll` beside `gitmun.exe`, then open PowerShell in the
+extracted `scripts` directory and supply the actual path to Gitmun.
+
+```powershell
+./register-context-menu.ps1 -GitmunExe 'C:\Program Files\Gitmun\gitmun.exe'
 ```
 
-See [Dolphin](linux/kde/README.md) and [Nautilus](linux/gnome/README.md)
-for dependencies. The shared executable lives in `~/.local/bin`. No administrator
-rights, application desktop overrides or background service are needed.
-Use native Gitmun or an executable AppImage. Flatpak is outside this release.
+To remove the manual registration, run `./unregister-context-menu.ps1` from
+the same directory. Do this before switching to an installer-managed copy.
 
-The launcher checks `GITMUN_EXE`, then `$XDG_CONFIG_HOME/gitmun-shell/config.toml`
-(default `~/.config/gitmun-shell/config.toml`), then `gitmun` on PATH. An explicit
-invalid target stops the launch. If an AppImage moves, update the absolute path.
+### Linux
+
+Use a native Gitmun executable or an executable AppImage. Flatpak is
+unsupported. Choose one installation method per file manager to avoid
+duplicate menus.
+
+#### Standalone archive
+
+Extract the Linux x86-64 archive from
+[Releases](https://github.com/cst8t/gitmun-shell/releases) and open a terminal
+in the extracted `gitmun-shell` directory. The installer runs as your user
+and places the shared launcher in `~/.local/bin`. No background service is
+required.
+
+| File manager | Install these dependencies first | Run | Finish setup |
+| --- | --- | --- | --- |
+| [Dolphin](linux/kde/README.md) | CMake, a C++17 compiler, Qt 6 Widgets and KF6 KIO and CoreAddons development files | `./linux/install.sh --kde` | Sign out and back in |
+| [GNOME Files](linux/gnome/README.md) | Nautilus 4 Python bindings, such as `python3-nautilus` on Ubuntu | `./linux/install.sh --gnome` | Restart Files after transfers finish |
+
+Run `./linux/install.sh` without arguments to detect the current desktop.
+To install both integrations and specify an AppImage, run the following
+with your own absolute path.
+
+```sh
+./linux/install.sh --all --gitmun "/home/me/Applications/Gitmun.AppImage"
+```
+
+If you're installing from a source checkout, build the launcher and library
+from the repository root before running the installer.
+
+```sh
+cargo build --locked --release -p gitmun-shell-launcher -p gitmun-shell-core
+```
+
+#### Debian and Fedora packages for private testing
+
+These x86-64 packages are unpublished. Extract the matching artefacts from
+the [build workflow](https://github.com/cst8t/gitmun-shell/actions/workflows/build.yml)
+into an empty directory. Each file manager package requires the exact same
+version of `gitmun-shell-core`. Install Gitmun separately.
+
+For Dolphin on Debian, run the following in that directory.
+
+```sh
+sudo apt install ./gitmun-shell-core_*.deb ./gitmun-shell-kde_*.deb
+```
+
+For Dolphin on Fedora, use this command.
+
+```sh
+sudo dnf install ./gitmun-shell-core-*.rpm ./gitmun-shell-kde-*.rpm
+```
+
+For Files, replace `kde` with `gnome`. You can also install both packages
+alongside the core. Restart the affected file managers after installation
+or removal. See the [packaging guide](packaging/README.md) for local builds.
+
+#### Choosing the Gitmun executable
+
+The Linux launcher checks these locations in order.
+
+1. The `GITMUN_EXE` environment variable.
+2. `$XDG_CONFIG_HOME/gitmun-shell/config.toml`, which defaults to
+   `~/.config/gitmun-shell/config.toml`.
+3. `gitmun` on your `PATH`.
+
+An invalid explicit path stops the launch. If you move your AppImage,
+update the path in your configuration file.
 
 ```toml
 [gitmun]
 executable = "/home/me/Applications/Gitmun.AppImage"
 ```
 
-Run `~/.local/bin/gitmun-shell-core open "$PWD"` to diagnose launch problems.
-The installer records checksums in `$XDG_DATA_HOME/gitmun-shell/installed.json`
-(default data directory `~/.local/share`). It preserves modified files on removal.
-Removing the last adapter also removes the unmodified launcher and generated config.
+#### Removing or switching Linux installations
 
-## Windows
+Before switching methods, save your AppImage configuration and remove the
+old integration using the method you used to install it. Restore the saved
+configuration if the uninstaller removed it.
 
-MSIX registers the native Explorer DLL with Windows. NSIS and MSI offer a checked
-option for classic menus under **Show more options** on Windows 11. For unattended
-installation use `/NoShellIntegration` with NSIS or `GITMUN_SHELL=0` with MSI.
-Pass the matching argument through WinGet for the chosen installer.
+- **Standalone** – Run `./linux/uninstall.sh --kde`, `--gnome` or `--all`
+  from the extracted directory. Sign out and back in after removing the
+  Plasma integration. Restart Files after removing its extension.
+- **Packages** – Run `sudo apt remove gitmun-shell-kde` or
+  `sudo dnf remove gitmun-shell-kde`. Substitute `gnome` for Files.
+  Remove `gitmun-shell-core` after the last integration if you no longer
+  need it. Package removal preserves your configuration.
 
-For a standalone executable run the following from the scripts directory.
-Use the unregister script before switching
-from a manual registration to an installer-managed one.
+The standalone installer records checksums in
+`$XDG_DATA_HOME/gitmun-shell/installed.json` (by default,
+`~/.local/share/gitmun-shell/installed.json`). It preserves modified files.
+Removing the last integration also removes the launcher and generated
+configuration if they are unchanged.
 
-```powershell
-# Place gitmun_explorer.dll beside gitmun.exe first.
-./register-context-menu.ps1 -GitmunExe 'C:\Program Files\Gitmun\gitmun.exe'
-./unregister-context-menu.ps1
+## Usage
+
+Right-click a local folder to act on that folder. Right-click empty space
+inside a folder to act on the directory currently displayed.
+
+For example, to stage two changed files, select both in the same working
+tree, right-click and choose **Add**. Gitmun stages them immediately and
+opens Changes so you can review them before committing.
+
+**Add on the folder background stages changes throughout that directory,
+including deletions and changes in subdirectories.** Selecting a file or
+multiple items offers only **Add**, and all items must belong to one working
+tree.
+
+| Action | What happens |
+| --- | --- |
+| Open Repository in Gitmun | Reuses a recent Gitmun window or launches Gitmun. |
+| Open Repository in New Window | Opens the repository in a separate window. |
+| Update… | Asks for confirmation, then fetches and pulls the current branch. |
+| Commit… | Opens Changes for review without creating a commit. |
+| Push… | Asks for confirmation, then pushes without forcing. |
+| Add | Stages the selected paths immediately and opens Changes. |
+| Show Commit Log | Opens the repository history. |
+| Clone Repository Here… | Suggests a subdirectory when you enter the repository URL. You can edit the destination. |
+| Initialise Repository Here | Immediately creates a repository in the selected directory and opens it. |
+
+**Update…**, **Commit…**, **Push…**, **Add** and **Show Commit Log** require
+a working tree.
+
+## Support
+
+If the Linux menu is missing, restart the file manager and check that the
+launcher and core library come from the same installation. Check the
+[Dolphin plugin settings](linux/kde/README.md) or the
+[Files Python bindings](linux/gnome/README.md).
+
+If the menu appears but Gitmun fails to open, run the appropriate command
+from inside a repository to test the launcher directly.
+
+```sh
+# Standalone
+~/.local/bin/gitmun-shell-core open "$PWD"
+
+# Debian or Fedora package
+/usr/bin/gitmun-shell-core open "$PWD"
 ```
 
-## Development and releases
+[Report an issue](https://github.com/cst8t/gitmun-shell/issues) with your
+operating system, file manager, Gitmun version, installation method and
+the steps to reproduce the problem. Include whether you clicked a folder,
+its background or a selection of files.
+
+## Roadmap
+
+Possible additions include clipboard cloning, repository properties and
+status emblems. Nemo, Thunar, Caja and PCManFM-Qt could reuse the Linux
+launcher. Status emblems need a separate assessment of latency and caching.
+
+## Contributing
+
+The [Rust core](core/) decides which actions to show and in what order.
+Explorer uses it directly. Dolphin and Files call `gitmun_menu_actions` in
+`libgitmun_shell_core.so` and translate labels locally. Both hide the menu
+if the library or entry point is unavailable.
+
+Run the workspace checks from the repository root.
 
 ```sh
 cargo fmt --all --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
-cargo build --locked --release -p gitmun-shell-launcher -p gitmun-shell-core
+```
+
+On Linux, build the launcher and library as described under
+[Standalone archive](#standalone-archive), then run the desktop checks.
+
+```sh
 cmake -S linux/kde -B target/kde
 cmake --build target/kde --target gitmunmenu menu-check
 python3 -m unittest discover -s tests -v
+```
+
+On x64 Windows, build the Explorer extension and prepare the installer files.
+
+```powershell
+cargo build --locked --release -p gitmun-explorer
 python3 windows/prepare.py target/shell --dll target/release/gitmun_explorer.dll
 ```
 
-The Rust core defines the ordered actions for each selection. Explorer uses
-these rules directly. Dolphin and Nautilus call `gitmun_menu_actions` in
-`~/.local/lib/gitmun-shell/libgitmun_shell_core.so` and translate the labels
-locally. Both hide the menu if the library or entry point is unavailable.
-Reinstall the adapters and restart the file managers after changing the menu.
+The generator verifies both Tauri 2.12.4 template hashes before applying
+menu changes. Use `--templates DIR` for local copies of `installer.nsi` and
+`main.wxs`. Recheck both templates when upgrading Tauri.
 
-Build `gitmun-explorer` on x64 Windows. The installer generator checks both Tauri
-2.12.4 template hashes before applying the menu changes. Pass `--templates DIR`
-to use local copies of installer.nsi and main.wxs. Recheck both templates when
-upgrading Tauri. Test install, silent opt-out, repair, upgrade and removal on Windows.
+After menu changes, reinstall the affected integrations and restart the
+file managers. Test folder selections and backgrounds with Gitmun closed
+and open. For Windows installer changes, check installation, silent opt-out,
+repair, upgrade and removal on Windows 10 and 11.
 
-A v-prefixed release tag builds the Linux launcher archive, Windows DLL and manual
-scripts, source archive and SHA-256 checksums. Release assets inherit repository
-visibility. Pin the published revision in Gitmun after testing the matching CLI.
+### Releases
 
-Future packages can separate gitmun-shell-core, gitmun-shell-kde and gitmun-shell-gnome.
-Nemo, Thunar, Caja and PCManFM-Qt can call the same executable. Clipboard cloning, properties and status emblems are future work. Assess
-the latency and caching requirements of emblems separately.
+A tag beginning with `v` builds the Linux archive, Windows DLL and registration
+scripts, source archive and SHA-256 checksums. Release assets inherit the
+repository's visibility. Test the matching Gitmun CLI before pinning the
+full published commit in Gitmun.
+
+## Licence
+
+A project licence has yet to be selected. The Linux packages are for
+private testing only.

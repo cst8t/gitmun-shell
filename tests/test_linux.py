@@ -275,6 +275,16 @@ class IntegrationTest(unittest.TestCase):
         self.execute(LINUX / "uninstall.sh", "--all")
         self.assertTrue(self.config.exists())
 
+    def test_missing_gitmun_explains_configuration(self):
+        self.execute(LINUX / "install.sh", "--gnome")
+        (self.home / "gitmun").unlink()
+        self.env["PATH"] = str(self.home)
+        result = subprocess.run([self.core, "open", self.repo], env=self.env,
+                                capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Install Gitmun", result.stderr)
+        self.assertIn("gitmun-shell/config.toml", result.stderr)
+
     def test_install_and_remove_components_independently(self):
         desktop = self.data / "applications/com.cst8t.gitmun.desktop"
         desktop.parent.mkdir(parents=True)
