@@ -33,7 +33,7 @@ if [[ ${1:-} == --inside ]]; then
             if dpkg-deb -f /output/gitmun-shell-core_*.deb Depends | grep -Eq '(^|, )[[:space:]]*gitmun([ ,(]|$)'; then exit 1; fi
             ;;
         fedora)
-            dnf -y install rpm-build cmake gcc-c++ make cargo rust cmake-filesystem kf6-kio-devel kf6-kcoreaddons-devel qt6-qtbase-devel xz
+            dnf -y install rpm-build fedora-logos pinentry-qt hicolor-icon-theme cmake gcc-c++ make cargo rust cmake-filesystem kf6-kio-devel kf6-kcoreaddons-devel qt6-qtbase-devel xz
             mkdir -p /build/rpmbuild/{SOURCES,SPECS,RPMS,SRPMS,BUILD,BUILDROOT}
             cp /inputs/gitmun-shell-*.tar.xz /inputs/vendor.tar.xz /build/rpmbuild/SOURCES/
             cp /inputs/gitmun-shell.spec /build/rpmbuild/SPECS/
