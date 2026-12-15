@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 
 PROJECT = 'home:cst8t:gitmun'
 PACKAGE = 'gitmun-shell'
-SINGLE_ADAPTER_TARGETS = {}
+SINGLE_ADAPTER_TARGETS = {'openSUSE_Leap_15.6': 'gnome'}
 
 
 def api(path):

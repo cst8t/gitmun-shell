@@ -55,7 +55,8 @@ The Debian recipe uses the host multiarch tuple.
    Keep unaudited targets disabled. Do not change the shared project metadata.
 3. Check Rust, Qt 6, KF6, Dolphin and Nautilus Python bindings on Tumbleweed,
    Slowroll, Leap 16.0 and 15.6, Fedora 44 and Rawhide, Debian 13 and Testing,
-   and Ubuntu 26.04. For one-adapter builds use RPM `--without kde` or
+   and Ubuntu 26.04. Leap 15.6 builds only core and GNOME because KF6 is unavailable.
+   For one-adapter builds use RPM `--without kde` or
    `--without gnome`, or Debian build profile `pkg.gitmun-shell.nokde` or
    `pkg.gitmun-shell.nognome`. Record the retained adapter in
    `SINGLE_ADAPTER_TARGETS` in the readiness checker. Disable targets with neither.

@@ -1,4 +1,8 @@
+%if 0%{?suse_version} == 1500
+%bcond_with kde
+%else
 %bcond_without kde
+%endif
 %bcond_without gnome
 
 Name:           gitmun-shell
@@ -12,12 +16,17 @@ Source1:        vendor.tar.xz
 BuildRequires:  cargo >= 1.89
 BuildRequires:  rust >= 1.89
 BuildRequires:  cmake
-BuildRequires:  gcc-c++
+BuildRequires:  hicolor-icon-theme
 BuildRequires:  make
 %if %{with kde}
+BuildRequires:  gcc-c++
 BuildRequires:  cmake(Qt6Widgets)
 BuildRequires:  cmake(KF6KIO)
 BuildRequires:  cmake(KF6CoreAddons)
+%if 0%{?fedora}
+BuildRequires:  fedora-logos
+BuildRequires:  pinentry-qt
+%endif
 %endif
 
 %description
@@ -26,7 +35,11 @@ Optional file manager integrations for Gitmun.
 %package core
 Summary:        Shared launcher and menu library for Gitmun Shell
 Suggests:       gitmun
+%if 0%{?suse_version}
+Requires:       libnotify-tools
+%else
 Requires:       /usr/bin/notify-send
+%endif
 
 %description core
 Shared launcher and menu library for the Gitmun Shell desktop integrations.
@@ -46,7 +59,11 @@ Gitmun actions for the Dolphin file manager.
 Summary:        Nautilus integration for Gitmun
 Requires:       %{name}-core%{?_isa} = %{version}-%{release}
 Requires:       nautilus
+%if 0%{?suse_version}
+Requires:       python3-nautilus
+%else
 Requires:       nautilus-python
+%endif
 
 %description gnome
 Gitmun actions for the Nautilus file manager.
@@ -75,10 +92,13 @@ DESTDIR=%{buildroot} cmake --install build
 
 %if %{with kde}
 %files kde
+%dir %{_libdir}/qt6/plugins/kf6/kfileitemaction
 %{_libdir}/qt6/plugins/kf6/kfileitemaction/gitmunmenu.so
 %endif
 
 %if %{with gnome}
 %files gnome
+%dir %{_datadir}/nautilus-python
+%dir %{_datadir}/nautilus-python/extensions
 %{_datadir}/nautilus-python/extensions/gitmun.py
 %endif

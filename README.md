@@ -12,7 +12,8 @@ the selection, and Gitmun handles the Git operations and confirmation prompts.
 
 Install Gitmun first. Run `gitmun --help` and check for `update`, `commit`,
 `push`, `add` and `log`. For cloning into a folder, `gitmun clone --help`
-must also list `--parent`.
+must also list `--parent`. Gitmun 0.15.1 lacks these actions. Use a build
+that passes both checks before enabling the integration.
 
 ### Windows
 
@@ -42,6 +43,21 @@ the same directory. Do this before switching to an installer-managed copy.
 Use a native Gitmun executable or an executable AppImage. Flatpak is
 unsupported. Choose one installation method per file manager to avoid
 duplicate menus.
+
+#### Packages from Open Build Service
+
+With the [Gitmun repository](https://build.opensuse.org/package/show/home:cst8t:gitmun/gitmun-shell)
+configured for your distribution, install the adapter for your file manager.
+
+| Distribution | Dolphin | GNOME Files |
+| --- | --- | --- |
+| Debian or Ubuntu | `sudo apt install gitmun-shell-kde` | `sudo apt install gitmun-shell-gnome` |
+| Fedora | `sudo dnf install gitmun-shell-kde` | `sudo dnf install gitmun-shell-gnome` |
+| openSUSE | `sudo zypper install gitmun-shell-kde` | `sudo zypper install gitmun-shell-gnome` |
+
+Leap 15.6 supports GNOME Files only. Both adapters require the matching
+`gitmun-shell-core` package. Gitmun itself is suggested, so you can use
+an AppImage. Restart the file manager after installing or removing an adapter.
 
 #### Standalone archive
 
