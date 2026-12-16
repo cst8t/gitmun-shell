@@ -211,6 +211,18 @@ class IntegrationTest(unittest.TestCase):
             self.env.update(QT_QPA_PLATFORM="offscreen", QT_PLUGIN_PATH=str(self.kde.parents[2]))
             self.execute("git", "init", "-q", self.repo)
             self.execute(check, "9", self.repo)
+            theme = self.home / "themes/gitmun-test"
+            (theme / "16x16/actions").mkdir(parents=True)
+            (theme / "index.theme").write_text(
+                "[Icon Theme]\nName=Gitmun Test\nDirectories=16x16/actions\n"
+                "[16x16/actions]\nSize=16\nType=Fixed\nContext=Actions\n")
+            for name in ("vcs-commit", "object-select-symbolic", "go-up", "view-history"):
+                shutil.copyfile(LINUX / "gitmun-shell.png", theme / f"16x16/actions/{name}.png")
+            self.env["GITMUN_TEST_ICON_PATH"] = str(theme.parent)
+            self.env["GITMUN_TEST_EXPECTED_ICONS"] = ",,,vcs-commit,go-up,,view-history,,"
+            self.execute(check, "9", self.repo)
+            del self.env["GITMUN_TEST_ICON_PATH"]
+            del self.env["GITMUN_TEST_EXPECTED_ICONS"]
             self.execute(check, "4", self.home)
             files = [self.repo / "a", self.repo / "b"]
             for path in files:

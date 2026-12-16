@@ -236,6 +236,11 @@ cargo build --locked --release -p gitmun-explorer
 python3 windows/prepare.py target/shell --dll target/release/gitmun_explorer.dll
 ```
 
+The Explorer DLL embeds the action icons and their licence. To regenerate the
+checked-in ICO files after changing the SVG artwork or colours, run
+`python3 windows/explorer/icons/generate.py` with `rsvg-convert` (librsvg 2.63.4)
+on your path. Ordinary builds use the existing ICO files.
+
 The generator verifies both Tauri 2.12.4 template hashes before applying
 menu changes. Use `--templates DIR` for local copies of `installer.nsi` and
 `main.wxs`. Recheck both templates when upgrading Tauri.
@@ -255,3 +260,4 @@ full published commit in Gitmun.
 ## Licence
 
 Gitmun Shell is licensed under the [GNU General Public License version 3](LICENSE).
+See [Attributions](ATTRIBUTIONS.md) for artwork and direct dependencies.

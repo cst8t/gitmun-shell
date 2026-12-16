@@ -11,6 +11,17 @@ from gi.repository import Gio, GLib, GObject, Nautilus
 LAUNCHER = str(Path.home() / ".local/bin/gitmun-shell-core")
 LIBRARY = Path.home() / ".local/lib/gitmun-shell/libgitmun_shell_core.so"
 Visitor = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_bool)
+ICONS = {
+    "open": "folder-open-symbolic",
+    "open-new": "window-new-symbolic",
+    "update": "go-down-symbolic",
+    "commit": "object-select-symbolic",
+    "push": "go-up-symbolic",
+    "add": "list-add-symbolic",
+    "log": "document-open-recent-symbolic",
+    "clone-here": "edit-copy-symbolic",
+    "init-here": "folder-new-symbolic",
+}
 
 
 def menu_actions(paths):
@@ -53,7 +64,8 @@ class GitmunMenu(GObject.GObject, Nautilus.MenuProvider):
         root = Nautilus.MenuItem(name=f"Gitmun::{context}-menu", label="Gitmun", icon="gitmun-shell")
         menu = Nautilus.Menu()
         for action, label in actions:
-            item = Nautilus.MenuItem(name=f"Gitmun::{context}-{action}", label=_(label))
+            item = Nautilus.MenuItem(name=f"Gitmun::{context}-{action}", label=_(label),
+                                     icon=ICONS.get(action))
             item.connect("activate", self.activate, action, paths)
             menu.append_item(item)
         root.set_submenu(menu)

@@ -13,6 +13,7 @@ class Item:
     def __init__(self, **props):
         self.name = props["name"]
         self.label = props["label"]
+        self.icon = props.get("icon")
 
     def set_submenu(self, menu):
         self.menu = menu
@@ -70,6 +71,11 @@ class NautilusTest(unittest.TestCase):
             "Open Repository in Gitmun", "Open Repository in New Window", "Update…",
             "Commit…", "Push…", "Add", "Show Commit Log", "Clone Repository Here…",
             "Initialise Repository Here",
+        ])
+        self.assertEqual([item.icon for item in repo.menu], [
+            "folder-open-symbolic", "window-new-symbolic", "go-down-symbolic",
+            "object-select-symbolic", "go-up-symbolic", "list-add-symbolic",
+            "document-open-recent-symbolic", "edit-copy-symbolic", "folder-new-symbolic",
         ])
         path = directory / "file"
         path.touch()

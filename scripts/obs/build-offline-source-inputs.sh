@@ -17,7 +17,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 root=gitmun-shell-$version
 mkdir "$work/inputs"
-mapfile -t licences < <(git ls-tree --name-only "$commit" -- LICENSE COPYING)
+mapfile -t licences < <(git ls-tree --name-only "$commit" -- LICENSE COPYING ATTRIBUTIONS.md)
 git archive --prefix="$root/" "$commit" -- Cargo.toml Cargo.lock README.md core linux windows/explorer \
     "${licences[@]}" | xz -c > "$work/inputs/$root.tar.xz"
 tar -xJf "$work/inputs/$root.tar.xz" -C "$work"

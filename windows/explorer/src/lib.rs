@@ -55,7 +55,7 @@ fn string_for_shell(value: &str) -> Result<PWSTR> {
     unsafe { SHStrDupW(PCWSTR(wide.as_ptr())) }
 }
 
-fn executable_path() -> Result<PathBuf> {
+fn module_path() -> Result<PathBuf> {
     unsafe {
         let mut module = HMODULE::default();
         GetModuleHandleExW(
@@ -69,9 +69,25 @@ fn executable_path() -> Result<PathBuf> {
             return Err(Error::from_hresult(E_FAIL));
         }
         buffer.truncate(len);
-        let mut path = PathBuf::from(OsString::from_wide(&buffer));
-        path.set_file_name("gitmun.exe");
-        Ok(path)
+        Ok(PathBuf::from(OsString::from_wide(&buffer)))
+    }
+}
+
+fn executable_path() -> Result<PathBuf> {
+    Ok(module_path()?.with_file_name("gitmun.exe"))
+}
+
+fn icon_resource_id(action: Action) -> u16 {
+    match action {
+        Action::Open => 101,
+        Action::OpenNew => 102,
+        Action::Update => 103,
+        Action::Commit => 104,
+        Action::Push => 105,
+        Action::Add => 106,
+        Action::Log => 107,
+        Action::CloneHere => 108,
+        Action::InitHere => 109,
     }
 }
 
@@ -134,8 +150,17 @@ impl IExplorerCommand_Impl for Command_Impl {
     }
 
     fn GetIcon(&self, _: Ref<IShellItemArray>) -> Result<PWSTR> {
-        let path = executable_path()?;
-        string_for_shell(&path.to_string_lossy())
+        match self.action {
+            Some(action) => {
+                let path = module_path()?;
+                string_for_shell(&format!(
+                    "{},-{}",
+                    path.to_string_lossy(),
+                    icon_resource_id(action)
+                ))
+            }
+            None => string_for_shell(&executable_path()?.to_string_lossy()),
+        }
     }
 
     fn GetToolTip(&self, _: Ref<IShellItemArray>) -> Result<PWSTR> {
@@ -377,9 +402,15 @@ mod tests {
             let factory = IClassFactory::from_raw(factory_ptr);
             let command: IExplorerCommand = factory.CreateInstance(None).unwrap();
             assert_eq!(command.GetFlags().unwrap(), ECF_HASSUBCOMMANDS.0 as u32);
+            let icon = command.GetIcon(None).unwrap();
+            assert_eq!(
+                String::from_utf16_lossy(icon.as_wide()),
+                executable_path().unwrap().to_string_lossy()
+            );
+            CoTaskMemFree(Some(icon.0.cast()));
             let commands = command.EnumSubCommands().unwrap();
             let mut actual = Vec::new();
-            for action in Action::ALL {
+            for (index, action) in Action::ALL.into_iter().enumerate() {
                 let mut item = [None];
                 assert_eq!(commands.Next(&mut item, None), S_OK);
                 let child = item[0].as_ref().unwrap();
@@ -388,6 +419,16 @@ mod tests {
                 actual.push(String::from_utf16_lossy(name.as_wide()));
                 CoTaskMemFree(Some(name.0.cast()));
                 assert_eq!(actual.last().unwrap(), action.label());
+                let icon = child.GetIcon(None).unwrap();
+                assert_eq!(
+                    String::from_utf16_lossy(icon.as_wide()),
+                    format!(
+                        "{},-{}",
+                        module_path().unwrap().to_string_lossy(),
+                        101 + index
+                    )
+                );
+                CoTaskMemFree(Some(icon.0.cast()));
             }
             let mut item = [None];
             assert_eq!(commands.Next(&mut item, None), S_FALSE);

@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QLibrary>
 #include <QMenu>
 #include <QProcess>
@@ -60,8 +61,25 @@ public:
 
         auto *menu = new QMenu(QStringLiteral("Gitmun"), parent);
         menu->setIcon(QIcon::fromTheme("gitmun-shell"));
+        static const QHash<QString, QStringList> icons = {
+            {"open", {"folder-open"}},
+            {"open-new", {"window-new"}},
+            {"update", {"go-down"}},
+            {"commit", {"vcs-commit", "object-select-symbolic"}},
+            {"push", {"vcs-push", "go-up"}},
+            {"add", {"list-add"}},
+            {"log", {"view-history", "document-open-recent"}},
+            {"clone-here", {"edit-copy"}},
+            {"init-here", {"folder-new"}},
+        };
         for (const auto &action : actions) {
-            menu->addAction(action.label, [launcher, id = action.id, paths] {
+            QIcon icon;
+            for (const auto &name : icons.value(action.id)) {
+                icon = QIcon::fromTheme(name);
+                if (!icon.isNull())
+                    break;
+            }
+            menu->addAction(icon, action.label, [launcher, id = action.id, paths] {
                 QProcess::startDetached(launcher, QStringList{id} + paths);
             });
             if (action.separator)
