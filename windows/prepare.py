@@ -67,7 +67,7 @@ def nsis(local):
 def wix(local):
     content = template(local, "msi/main.wxs", "e371a01628a06730828f9bd24111feacb8bec53c250ccec4b46df756fe0a0198")
     values = []
-    for key, name, value in registry_values("[#Path]", r"[INSTALLDIR]gitmun_explorer.dll"):
+    for key, name, value in registry_values("[INSTALLDIR]gitmun.exe", r"[INSTALLDIR]gitmun_explorer.dll"):
         kind = "integer" if isinstance(value, int) else "string"
         attributes = f' Name="{name}"' if name else ""
         if not values:
