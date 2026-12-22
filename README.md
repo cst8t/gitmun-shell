@@ -165,15 +165,15 @@ tree.
 | --- | --- |
 | Open Repository in Gitmun | Reuses a recent Gitmun window or launches Gitmun. |
 | Open Repository in New Window | Opens the repository in a separate window. |
-| Update… | Asks for confirmation, then fetches and pulls the current branch. |
-| Commit… | Opens Changes for review without creating a commit. |
-| Push… | Asks for confirmation, then pushes without forcing. |
-| Add | Stages the selected paths immediately and opens Changes. |
+| Update | Fetches and fast-forwards the current branch. Diverged branches require review in Gitmun. |
+| Commit… | Opens a standalone Changes window for staging, reverting and committing. |
+| Push | Pushes immediately to the tracked upstream without forcing. |
+| Add | Stages the selected paths without opening a project. |
 | Show Commit Log | Opens the repository history. |
 | Clone Repository Here… | Suggests a subdirectory when you enter the repository URL. You can edit the destination. |
 | Initialise Repository Here | Immediately creates a repository in the selected directory and opens it. |
 
-**Update…**, **Commit…**, **Push…**, **Add** and **Show Commit Log** require
+**Update**, **Commit…**, **Push**, **Add** and **Show Commit Log** require
 a working tree.
 
 ## Support

@@ -42,9 +42,9 @@ impl Action {
         match self {
             Self::Open => "Open Repository in Gitmun",
             Self::OpenNew => "Open Repository in New Window",
-            Self::Update => "Update…",
+            Self::Update => "Update",
             Self::Commit => "Commit…",
-            Self::Push => "Push…",
+            Self::Push => "Push",
             Self::Add => "Add",
             Self::Log => "Show Commit Log",
             Self::CloneHere => "Clone Repository Here…",
