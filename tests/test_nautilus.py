@@ -68,8 +68,8 @@ class NautilusTest(unittest.TestCase):
         subprocess.run(["git", "init", "-q", directory], check=True)
         repo, = provider.get_background_items(selected)
         self.assertEqual([item.label for item in repo.menu], [
-            "Open Repository in Gitmun", "Open Repository in New Window", "Update…",
-            "Commit…", "Push…", "Add", "Show Commit Log", "Clone Repository Here…",
+            "Open Repository in Gitmun", "Open Repository in New Window", "Update",
+            "Commit…", "Push", "Add", "Show Commit Log", "Clone Repository Here…",
             "Initialise Repository Here",
         ])
         self.assertEqual([item.icon for item in repo.menu], [
