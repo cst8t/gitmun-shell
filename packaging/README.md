@@ -78,3 +78,55 @@ The default poll interval is 60 seconds and the timeout is six hours.
 For recovery, disable publication and review the previous OBS source revision
 and saved inputs before restoring the Shell package. Never roll back Gitmun
 or the shared project as part of a Shell retry.
+
+## Arch Linux and the AUR
+
+Each directory in `packaging/aur` contains a standalone x86-64 PKGBUILD.
+Build `gitmun-shell-core` first. Each adapter requires the same upstream
+version of core and can have its own packaging revision. Gitmun is optional
+so users can configure an AppImage. Neither adapter builds the other desktop.
+
+With Docker running, use a fresh output directory for each run:
+
+```sh
+python3 -m unittest discover -s scripts/aur -v
+scripts/aur/build.sh HEAD target/aur-development
+```
+
+Branch and pull request builds use a local archive of HEAD labelled 0.0.0
+for testing only. To reproduce a release build, check out the release tag
+and pass it instead of HEAD. The script verifies the GitHub source archive's
+commit against HEAD and sets the version and SHA-256 checksum in each copy
+of the recipe. Keep `pkgrel=1` for new upstream releases.
+
+Each fresh Arch container installs the declared dependencies, builds as
+an unprivileged user, installs the package and checks its files. The output
+includes binary packages for local testing. Tag runs upload only the three
+PKGBUILD and .SRCINFO pairs as the `aur-recipes` workflow artefact.
+
+### AUR publication
+
+Publication is disabled unless the repository variable `AUR_PUBLISH_ENABLED`
+is `true`. The [Load secrets from 1Password](https://github.com/marketplace/actions/load-secrets-from-1password)
+action supplies credentials only to the publishing step.
+
+1. Create an SSH Key item in a dedicated 1Password vault. Register the
+   public key with the AUR account that maintains all three packages.
+   Use a key suitable for unattended publishing. Add two text fields,
+   `username` and `email`, for the public Git commit identity.
+2. Create a 1Password service account with read-only access to that vault
+   alone. Store its token in the GitHub Actions secret `OP_SERVICE_ACCOUNT_TOKEN`.
+3. Set the GitHub Actions secret `OP_AUR_ITEM` to `vault/item`. Vault and
+   item IDs also work. Omit the `op://` prefix and field name. The action
+   requests the private key in OpenSSH format.
+4. Review the tag artefact and verify the host key in `scripts/aur/known_hosts`
+   before enabling publication. Keep the switch in GitHub so disabled runs
+   never request credentials from 1Password.
+
+Publication requires successful standalone and Arch builds and a published
+GitHub release. It runs independently of OBS. The publisher checks all
+three repositories before pushing core, KDE and GNOME in order. A network
+failure can leave some packages updated. Retry the workflow on the same
+tag to skip identical recipes and finish the remaining pushes. A changed
+recipe at the same version and revision, or a newer AUR version, stops
+publication before any pushes. Investigate the remote history before retrying.

@@ -154,3 +154,74 @@ jobs:
           OBS_USERNAME: ${{ secrets.OBS_USERNAME }}
           OBS_PASSWORD: ${{ secrets.OBS_PASSWORD }}
         run: scripts/obs/publish-release-package.sh target/inputs "$GITHUB_REF_NAME"
+
+  aur:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s scripts/aur -v
+      - name: Build and install each package in a fresh Arch container
+        run: |
+          revision=HEAD
+          if [[ $GITHUB_REF_TYPE == tag ]]; then revision=$GITHUB_REF_NAME; fi
+          scripts/aur/build.sh "$revision" target/aur
+      - uses: actions/upload-artifact@v7
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: aur-recipes
+          path: |
+            target/aur/gitmun-shell-*/PKGBUILD
+            target/aur/gitmun-shell-*/.SRCINFO
+          include-hidden-files: true
+          if-no-files-found: error
+
+  publish-aur:
+    needs: [build, aur, release]
+    if: >-
+      !cancelled() && needs.build.result == 'success' && needs.aur.result == 'success' &&
+      (needs.release.result == 'success' || github.event_name == 'workflow_dispatch') &&
+      startsWith(github.ref, 'refs/tags/v') &&
+      github.repository == 'cst8t/gitmun-shell' && github.event.repository.visibility == 'public' &&
+      vars.AUR_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    concurrency: gitmun-shell-aur
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: aur-recipes
+          path: target/aur
+      - name: Verify published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view "$GITHUB_REF_NAME" --json isDraft --jq '.isDraft' | grep -Fx false
+      - name: Load AUR credentials from 1Password
+        id: aur_credentials
+        uses: 1password/load-secrets-action@e544b780808654ba8ceba5fb2fe2897103d92ff4 # v5.0.0
+        with:
+          export-env: false
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          AUR_SSH_PRIVATE_KEY: op://${{ secrets.OP_AUR_ITEM }}/private key?ssh-format=openssh
+          AUR_USERNAME: op://${{ secrets.OP_AUR_ITEM }}/username
+          AUR_EMAIL: op://${{ secrets.OP_AUR_ITEM }}/email
+      - name: Publish validated AUR recipes
+        env:
+          AUR_PUBLISH_ENABLED: ${{ vars.AUR_PUBLISH_ENABLED }}
+          AUR_SSH_PRIVATE_KEY: ${{ steps.aur_credentials.outputs.AUR_SSH_PRIVATE_KEY }}
+          GIT_AUTHOR_NAME: ${{ steps.aur_credentials.outputs.AUR_USERNAME }}
+          GIT_AUTHOR_EMAIL: ${{ steps.aur_credentials.outputs.AUR_EMAIL }}
+        run: |
+          set -euo pipefail
+          : "${GIT_AUTHOR_NAME:?}" "${GIT_AUTHOR_EMAIL:?}" "${AUR_SSH_PRIVATE_KEY:?}"
+          export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$AUR_SSH_PRIVATE_KEY" > "$key"
+          unset AUR_SSH_PRIVATE_KEY
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$PWD/scripts/aur/known_hosts"
+          python3 scripts/aur/publish.py target/aur "$GITHUB_REF_NAME"
